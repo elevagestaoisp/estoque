@@ -362,10 +362,15 @@ function renderAud(){
   return '<tr><td class="num" style="white-space:nowrap">'+brData(r.data)+'</td><td>'+esc(r.tecnico)+'</td><td>'+esc(r.tipo)+(e?' <span class="pill ok">Entra</span>':'')+'</td><td>'+esc(r.cliente)+'</td><td>'+r.itens.map(function(x){return '<div class="num">'+fmt(x.qtd)+' × '+esc(x.item)+'</div>'}).join('')+'</td><td style="min-width:160px">'+esc(r.obs)+'</td><td class="ic num" style="white-space:nowrap">'+esc(r.ts)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="empty">'+(AU?'Nenhuma OS com esses filtros.':'Carregando…')+'</td></tr>';
  var ks=Object.keys(mat).sort();
  $('#auMat').innerHTML=ks.length?ks.map(function(k){var m=mat[k],u=(itemInfo(k)||{}).un||'';return '<tr><td>'+esc(k)+'</td><td class="r num">'+fmt(m.s)+' '+esc(u)+'</td><td class="r num">'+fmt(m.v)+' '+esc(u)+'</td><td class="r num"><b>'+fmt(m.s-m.v)+'</b> '+esc(u)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Sem materiais no período.</td></tr>'}
+function normAud(r){
+ function dt(v){if(/^\d{4}-\d{2}-\d{2}$/.test(v))return null;var d=new Date(String(v).replace(/\s*\(.*\)\s*$/,''));return isNaN(d.getTime())?null:d}
+ var d=dt(r.data);if(d)r.data=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ if(!/^\d{2}\/\d{2}\/\d{4}/.test(r.ts)){var t=dt(r.ts);if(t)r.ts=pad(t.getDate())+'/'+pad(t.getMonth()+1)+'/'+t.getFullYear()+' '+pad(t.getHours())+':'+pad(t.getMinutes())}
+ return r}
 function carregarAud(){var m=$('#auMsg');
  if(!SCRIPT_URL){AU=exemploAud();msg(m,'Modo de exemplo.','ok');renderAud();return}
  msg(m,'Carregando…','ok');
- enviar({action:'auditoria',codigo:$('#auCode').value||store('cod-aud')||''}).then(function(j){AU=j.saidas||[];if($('#auCode').value)store('cod-aud',$('#auCode').value);$('#auCodeBox').hidden=true;msg(m,'','ok');renderAud()})
+ enviar({action:'auditoria',codigo:$('#auCode').value||store('cod-aud')||''}).then(function(j){AU=(j.saidas||[]).map(normAud);if($('#auCode').value)store('cod-aud',$('#auCode').value);$('#auCodeBox').hidden=true;msg(m,'','ok');renderAud()})
  .catch(function(e){var t=e.message||'Não consegui carregar a auditoria.';if(t.indexOf('Código da auditoria')>=0)$('#auCodeBox').hidden=false;msg(m,t,'bad')})}
 function csvCel(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 function baixarCsv(){var L=audFiltrado();if(!L.length){msg($('#auMsg'),'Nada para baixar com esses filtros.','bad');return}
