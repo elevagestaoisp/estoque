@@ -79,6 +79,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:8px 16px 28
   <button role="tab" id="tab-painel" data-v="painel" aria-selected="true">Painel</button>
   <button role="tab" id="tab-saida" data-v="saida" aria-selected="false">Saída de equipamentos</button>
   <button role="tab" id="tab-estoque" data-v="estoque" aria-selected="false">Área do estoque</button>
+  <button role="tab" id="tab-auditoria" data-v="auditoria" aria-selected="false">Auditoria</button>
   <button role="tab" id="tab-cadastros" data-v="cadastros" aria-selected="false">Cadastros</button>
  </nav></div></header>
 <main>
@@ -144,6 +145,24 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:8px 16px 28
   </form></div></div>
 </section>
 
+<section class="view" id="v-auditoria" hidden>
+ <div class="card"><h2>Auditoria das ordens de serviço</h2><p class="hint">Tudo o que os técnicos lançaram, com o que foi usado e as observações. Filtre por data, técnico, tipo de OS ou equipamento.</p>
+  <div id="auCodeBox" hidden style="margin-bottom:12px"><label class="fl code" for="auCode">Código da auditoria<input type="password" id="auCode" autocomplete="off"></label></div>
+  <div class="row" style="margin-bottom:12px">
+   <label class="fl" for="auDe">De<input type="date" id="auDe"></label>
+   <label class="fl" for="auAte">Até<input type="date" id="auAte"></label>
+   <label class="fl" for="auTec">Técnico<select id="auTec"></select></label>
+   <label class="fl" for="auTipo">Tipo de OS<select id="auTipo"></select></label>
+   <label class="fl" for="auItem">Equipamento<select id="auItem"></select></label>
+   <label class="fl" for="auQ">Cliente ou observação<input type="search" id="auQ" autocomplete="off" placeholder="Buscar texto"></label>
+  </div>
+  <div class="actions"><button type="button" class="btn sec sm" id="au30">Últimos 30 dias</button><button type="button" class="btn sec sm" id="auLimpa">Limpar filtros</button><button type="button" class="btn sec sm" id="auRec">Atualizar</button><button type="button" class="btn sm" id="auCsv">Baixar planilha (CSV)</button></div>
+  <div id="auMsg" role="status" style="margin-top:12px"></div></div>
+ <div class="kpis" id="auKpis"></div>
+ <div class="card"><h2>Ordens de serviço</h2><p class="hint" id="auCount"></p><div class="tw"><table><thead><tr><th>Data da OS</th><th>Técnico</th><th>Tipo</th><th>Cliente</th><th>Equipamentos</th><th>Observação</th><th>Lançado em</th></tr></thead><tbody id="auTb"></tbody></table></div></div>
+ <div class="card"><h2>Materiais no período</h2><p class="hint">Soma do que saiu para clientes e do que voltou em retiradas, considerando os filtros acima.</p><div class="tw"><table><thead><tr><th>Equipamento</th><th class="r">Saiu</th><th class="r">Voltou</th><th class="r">Líquido</th></tr></thead><tbody id="auMat"></tbody></table></div></div>
+</section>
+
 <section class="view" id="v-cadastros" hidden>
  <div class="card narrow" hidden style="margin-bottom:16px"><label class="fl code" for="codCad">Código do estoque<input type="password" id="codCad" autocomplete="off" placeholder="Digite o código"></label></div>
  <div class="card"><h2>Links de acesso</h2><p class="hint">Cada link abre só a aba indicada, sem o menu das outras. Envie ao técnico apenas o link de Saída de equipamentos.</p><div class="tw"><table><tbody id="tbLinks"></tbody></table></div><div id="lkMsg" role="status" style="margin-top:10px"></div></div>
@@ -183,7 +202,7 @@ function msg(el,t,k){el.className=t?'msg '+k:'';el.textContent=t||''}
 function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
 
 var D=null;           /* dados lidos */
-var VIEWS=['painel','saida','estoque','cadastros'];
+var VIEWS=['painel','saida','estoque','auditoria','cadastros'];
 
 /* ---------- leitura ---------- */
 function lerDados(j){
@@ -305,14 +324,65 @@ function renderForms(){
  if(!focado){var vals={};$$('#tbCont input').forEach(function(i){vals[i.dataset.n]=i.value});
   $('#tbCont').innerHTML=D.itens.length?D.itens.map(function(i){return '<tr><td>'+esc(i.nome)+'</td><td class="r num">'+fmt(i.saldo)+' '+esc(i.un)+'</td><td class="r"><input class="cnt num" type="number" min="0" step="any" inputmode="decimal" data-n="'+esc(i.nome)+'" data-s="'+i.saldo+'" aria-label="Contado de '+esc(i.nome)+'" value="'+esc(vals[i.nome]||'')+'"></td><td class="r num dif"></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Cadastre itens primeiro.</td></tr>';
   $$('#tbCont input').forEach(function(i){i.addEventListener('input',function(){var c=parseFloat(i.value),d=i.closest('tr').querySelector('.dif');d.textContent=isNaN(c)?'':((c-parseFloat(i.dataset.s)>0?'+':'')+fmt(c-parseFloat(i.dataset.s)))})})}
- var base=location.href.split('#')[0],L=[['Saída de equipamentos','Para os técnicos','saida'],['Painel','Para consulta do estoque','painel'],['Área do estoque','Para a responsável pelo estoque','estoque'],['Cadastros','Para a gestão','cadastros']];
+ var base=location.href.split('#')[0],L=[['Saída de equipamentos','Para os técnicos','saida'],['Painel','Para consulta do estoque','painel'],['Área do estoque','Para a responsável pelo estoque','estoque'],['Auditoria','Para a gestão','auditoria'],['Cadastros','Para a gestão','cadastros']];
  $('#tbLinks').innerHTML=L.map(function(x){return '<tr><td><b>'+x[0]+'</b><div class="ic">'+x[1]+'</div></td><td class="ic" style="word-break:break-all">'+esc(base+'#'+x[2])+'</td><td class="r"><button type="button" class="btn sec sm" data-copy="'+esc(base+'#'+x[2])+'">Copiar link</button></td></tr>'}).join('');
  $('#cadAtuais').innerHTML='<div><div class="in" style="margin-bottom:6px">Técnicos</div>'+(D.tecnicos.map(function(t){return '<div>'+esc(t)+'</div>'}).join('')||'<div class="ic">Nenhum</div>')+'<div class="in" style="margin:12px 0 6px">Fornecedores</div>'+(D.fornecedores.map(function(t){return '<div>'+esc(t)+'</div>'}).join('')||'<div class="ic">Nenhum</div>')+'</div><div><div class="in" style="margin-bottom:6px">Tipos de OS</div>'+D.tipos.map(function(t){return '<div>'+esc(t.nome)+' <span class="ic">'+(t.entra?'entra no estoque':'sai do estoque')+'</span></div>'}).join('')+'<div class="in" style="margin:12px 0 6px">Itens</div>'+D.itens.map(function(i){return '<div>'+esc(i.nome)+' <span class="ic">'+esc(i.un)+', mínimo '+fmt(i.min)+'</span></div>'}).join('')+'</div>'}
 
-function renderAll(){renderPainel();renderForms()}
+function renderAll(){renderPainel();renderForms();if(AU)audFiltros()}
+
+
+/* ---------- auditoria ---------- */
+var AU=null;
+function isoHoje(dias){var d=new Date();d.setDate(d.getDate()-(dias||0));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function brData(i){var p=String(i||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:esc(i)}
+function exemploAud(){return [
+ {ts:'14/12/2026 10:20',data:'2026-12-14',tecnico:'Alemar',tipo:'Instalação',cliente:'Cliente exemplo 1',itens:[{item:'ONU / ONT GPON',qtd:1},{item:'Cabo drop de fibra',qtd:80}],obs:'Casa de esquina, usou alça extra'},
+ {ts:'14/12/2026 09:05',data:'2026-12-14',tecnico:'Vitor',tipo:'Retirada / cancelamento',cliente:'Cliente exemplo 2',itens:[{item:'ONU / ONT GPON',qtd:1}],obs:'Cliente cancelou'},
+ {ts:'13/12/2026 16:40',data:'2026-12-13',tecnico:'Fernando',tipo:'Manutenção / reparo',cliente:'Cliente exemplo 3',itens:[{item:'Conector de fibra SC/APC',qtd:2}],obs:''}]}
+function audOpts(id,lista,rot){var el=$(id),v=el.value;if(document.activeElement===el)return;el.innerHTML='<option value="">'+rot+'</option>'+lista.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');if(lista.indexOf(v)>=0)el.value=v}
+function audFiltros(){if(!D)return;
+ var tec=D.tecnicos.slice();(AU||[]).forEach(function(r){if(r.tecnico&&tec.indexOf(r.tecnico)<0)tec.push(r.tecnico)});
+ audOpts('#auTec',tec,'Todos');audOpts('#auTipo',D.tipos.map(function(t){return t.nome}),'Todos');audOpts('#auItem',D.itens.map(function(i){return i.nome}),'Todos')}
+function audFiltrado(){
+ var de=$('#auDe').value,ate=$('#auAte').value,tec=$('#auTec').value,tp=$('#auTipo').value,it=$('#auItem').value,q=$('#auQ').value.trim().toLowerCase();
+ return (AU||[]).filter(function(r){
+  if(de&&r.data<de)return false;if(ate&&r.data>ate)return false;if(tec&&r.tecnico!==tec)return false;if(tp&&r.tipo!==tp)return false;
+  if(it&&!r.itens.some(function(x){return x.item===it}))return false;
+  if(q&&(r.cliente+' '+r.obs).toLowerCase().indexOf(q)<0)return false;return true}).sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:(a.ts<b.ts?1:-1)})}
+function renderAud(){
+ audFiltros();var L=audFiltrado(),ent=0,obs=0,tecs={},mat={};
+ L.forEach(function(r){var e=tipoEntra(r.tipo);if(e)ent++;if(r.obs)obs++;tecs[r.tecnico]=1;
+  r.itens.forEach(function(x){var m=mat[x.item]||(mat[x.item]={s:0,v:0});if(e)m.v+=x.qtd;else m.s+=x.qtd})});
+ $('#auKpis').innerHTML='<div class="kpi"><div class="l">OS no período</div><div class="v num">'+L.length+'</div><div class="s">'+Object.keys(tecs).length+' técnico(s)</div></div>'+
+  '<div class="kpi"><div class="l">Saídas para clientes</div><div class="v num">'+(L.length-ent)+'</div><div class="s">Materiais que saíram do estoque</div></div>'+
+  '<div class="kpi"><div class="l">Retiradas</div><div class="v num">'+ent+'</div><div class="s">Materiais que voltaram</div></div>'+
+  '<div class="kpi"><div class="l">Com observação</div><div class="v num">'+obs+'</div><div class="s">Vale conferir</div></div>';
+ $('#auCount').textContent=AU?(L.length+' de '+AU.length+' lançamentos carregados.'+(AU.length>=5000?' Mostrando os 5.000 mais recentes.':'')):'';
+ $('#auTb').innerHTML=L.length?L.map(function(r){var e=tipoEntra(r.tipo);
+  return '<tr><td class="num" style="white-space:nowrap">'+brData(r.data)+'</td><td>'+esc(r.tecnico)+'</td><td>'+esc(r.tipo)+(e?' <span class="pill ok">Entra</span>':'')+'</td><td>'+esc(r.cliente)+'</td><td>'+r.itens.map(function(x){return '<div class="num">'+fmt(x.qtd)+' × '+esc(x.item)+'</div>'}).join('')+'</td><td style="min-width:160px">'+esc(r.obs)+'</td><td class="ic num" style="white-space:nowrap">'+esc(r.ts)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="empty">'+(AU?'Nenhuma OS com esses filtros.':'Carregando…')+'</td></tr>';
+ var ks=Object.keys(mat).sort();
+ $('#auMat').innerHTML=ks.length?ks.map(function(k){var m=mat[k],u=(itemInfo(k)||{}).un||'';return '<tr><td>'+esc(k)+'</td><td class="r num">'+fmt(m.s)+' '+esc(u)+'</td><td class="r num">'+fmt(m.v)+' '+esc(u)+'</td><td class="r num"><b>'+fmt(m.s-m.v)+'</b> '+esc(u)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Sem materiais no período.</td></tr>'}
+function carregarAud(){var m=$('#auMsg');
+ if(!SCRIPT_URL){AU=exemploAud();msg(m,'Modo de exemplo.','ok');renderAud();return}
+ msg(m,'Carregando…','ok');
+ enviar({action:'auditoria',codigo:$('#auCode').value||store('cod-aud')||''}).then(function(j){AU=j.saidas||[];if($('#auCode').value)store('cod-aud',$('#auCode').value);$('#auCodeBox').hidden=true;msg(m,'','ok');renderAud()})
+ .catch(function(e){var t=e.message||'Não consegui carregar a auditoria.';if(t.indexOf('Código da auditoria')>=0)$('#auCodeBox').hidden=false;msg(m,t,'bad')})}
+function csvCel(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function baixarCsv(){var L=audFiltrado();if(!L.length){msg($('#auMsg'),'Nada para baixar com esses filtros.','bad');return}
+ var linhas=[['Data da OS','Lançado em','Técnico','Tipo de OS','Movimento','Cliente','Equipamentos','Observação']];
+ L.forEach(function(r){linhas.push([brData(r.data),r.ts,r.tecnico,r.tipo,tipoEntra(r.tipo)?'Entra no estoque':'Sai do estoque',r.cliente,r.itens.map(function(x){return x.qtd+' x '+x.item}).join(' | '),r.obs])});
+ var txt='﻿'+linhas.map(function(l){return l.map(csvCel).join(';')}).join('\r\n');
+ var b=new Blob([txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='auditoria-os-optimus.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function initAud(){
+ $('#auDe').value=isoHoje(30);$('#auAte').value=isoHoje(0);
+ ['auDe','auAte','auTec','auTipo','auItem'].forEach(function(i){$('#'+i).addEventListener('change',renderAud)});$('#auQ').addEventListener('input',renderAud);
+ $('#au30').addEventListener('click',function(){$('#auDe').value=isoHoje(30);$('#auAte').value=isoHoje(0);renderAud()});
+ $('#auLimpa').addEventListener('click',function(){['auDe','auAte','auQ'].forEach(function(i){$('#'+i).value=''});['auTec','auTipo','auItem'].forEach(function(i){$('#'+i).value=''});renderAud()});
+ $('#auRec').addEventListener('click',carregarAud);$('#auCsv').addEventListener('click',baixarCsv);
+ $('#auCode').addEventListener('keydown',function(e){if(e.key==='Enter')carregarAud()})}
 
 /* ---------- navegação ---------- */
-function setView(v){VIEWS.forEach(function(n){$('#v-'+n).hidden=n!==v;$('#tab-'+n).setAttribute('aria-selected',n===v?'true':'false')});try{if(location.hash!=='#'+v)location.hash=v}catch(e){}}
+function setView(v){VIEWS.forEach(function(n){$('#v-'+n).hidden=n!==v;$('#tab-'+n).setAttribute('aria-selected',n===v?'true':'false')});try{if(location.hash!=='#'+v)location.hash=v}catch(e){}if(v==='auditoria'&&D)carregarAud()}
 function fromHash(){var h=(location.hash||'').replace('#','');setView(VIEWS.indexOf(h)>=0?h:'painel')}
 $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.v)})});
 window.addEventListener('hashchange',fromHash);
@@ -325,9 +395,9 @@ function live(s,t){$('#dot').className='dot '+s;$('#liveTxt').textContent=t}
 function hora(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 var primeira=true;
 function carregar(){
- if(!SCRIPT_URL){D=exemplo();$('#banner').innerHTML='<div class="banner">Modo de exemplo: os números abaixo são fictícios e nada é gravado. Configure o SCRIPT_URL no início do script deste arquivo.</div>';live('err','Exemplo');if(primeira){initForms();primeira=false}renderAll();return Promise.resolve()}
+ if(!SCRIPT_URL){D=exemplo();$('#banner').innerHTML='<div class="banner">Modo de exemplo: os números abaixo são fictícios e nada é gravado. Configure o SCRIPT_URL no início do script deste arquivo.</div>';live('err','Exemplo');if(primeira){initForms();initAud();primeira=false;renderAll();if(!$('#v-auditoria').hidden)carregarAud();return Promise.resolve()}renderAll();return Promise.resolve()}
  return fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>=0?'&':'?')+'t='+Date.now()).then(function(r){return r.json()}).then(function(j){
-  if(!j.ok)throw new Error(j.erro);D=lerDados(j);$('#banner').innerHTML='';live('on','Atualizado às '+hora());$('#foot').textContent='Atualiza sozinho a cada '+ATUALIZA_SEG+' segundos.';if(primeira){initForms();primeira=false}renderAll();
+  if(!j.ok)throw new Error(j.erro);D=lerDados(j);$('#banner').innerHTML='';live('on','Atualizado às '+hora());$('#foot').textContent='Atualiza sozinho a cada '+ATUALIZA_SEG+' segundos.';if(primeira){initForms();initAud();primeira=false;renderAll();if(!$('#v-auditoria').hidden)carregarAud();return}renderAll();
  }).catch(function(){live('err','Sem conexão');if(!D)$('#banner').innerHTML='<div class="banner">Não consegui ler a planilha. Confira o endereço do Apps Script e se a implantação está liberada para qualquer pessoa.</div>'})}
 function recarregar(){carregar()}
 if(VIEWS.indexOf((location.hash||'').replace('#',''))>=0)document.body.classList.add('kiosk');
