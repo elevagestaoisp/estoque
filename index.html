@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estoque Optimus Network</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#0f1b3a;--muted:#5b6784;--line:#dde4f0;--blue:#0a3aa8;--cyan:#2fd0f0;--lime:#a6d83a;--soft:#eaf0fc;--ok:#1b8a4c;--okbg:#e3f5ea;--warn:#a86400;--warnbg:#fff1d6;--bad:#c4332d;--badbg:#fde6e4;--fd:'Sora',system-ui,sans-serif;--fb:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+header{background:linear-gradient(135deg,#0a3aa8,#0b2a7a);color:#fff;padding:18px 16px 0}
+.hin{max-width:1200px;margin:0 auto}.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--fd);font-weight:700;font-size:26px;letter-spacing:-.01em}.logo b{color:var(--cyan)}.logo i{color:var(--lime);font-style:normal}
+.sub{opacity:.85}.live{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#8aa0d6}.dot.on{background:var(--lime);box-shadow:0 0 0 4px rgba(166,216,58,.25)}.dot.err{background:#ff8a84}
+nav.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav.tabs button{background:transparent;border:0;color:#d6e0fb;padding:11px 18px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--bg);color:var(--ink)}
+body.kiosk nav.tabs{display:none}body.kiosk header{padding-bottom:16px}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 48px}
+.view[hidden],.sub[hidden]{display:none}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:14px;padding:14px 18px}
+.kpi .l{color:var(--muted);font-size:13px;font-weight:600}.kpi .v{font-family:var(--fd);font-size:32px;font-weight:700}.kpi .s{color:var(--muted);font-size:12.5px}
+.kpi.bad{border-left-color:var(--bad)}.kpi.bad .v{color:var(--bad)}.kpi.warn{border-left-color:#e0a020}.kpi.warn .v{color:var(--warn)}.kpi.ok{border-left-color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-family:var(--fd);font-size:17px;margin:0 0 4px}.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}.r{text-align:right}
+.in{font-weight:700}.ic{color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.neg{background:var(--bad);color:#fff}
+.meter{position:relative;height:9px;background:var(--soft);border-radius:99px;min-width:110px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ok)}.meter.warn i{background:#e0a020}.meter.bad i{background:var(--bad)}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55;text-decoration:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two .card{margin-bottom:0}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rank li{display:grid;gap:4px}
+.rank .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}.rank .t span:last-child{color:var(--muted);font-weight:500;font-size:13px}.rank .meter i{background:var(--blue)}
+.feed{list-style:none;margin:0;padding:0}.feed li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}.feed li:last-child{border-bottom:0}
+.feed .a{font-weight:600}.feed .b{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);padding:20px 8px;text-align:center}
+form.f{display:grid;gap:14px}.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label.fl{display:grid;gap:5px;font-weight:600;font-size:13.5px}label.fl small{font-weight:400;color:var(--muted)}
+input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;min-width:0}
+textarea{resize:vertical;min-height:70px}
+.lines{display:grid;gap:10px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) 110px auto 40px;gap:8px;align-items:center}
+.li .un{color:var(--muted);font-size:13px;min-width:28px}
+.li .h2{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:-4px}.li .h2.bad{color:var(--bad);font-weight:600}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;width:auto}
+.btn:hover{filter:brightness(1.1)}.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.sec{background:var(--soft);color:var(--ink)}.btn.sm{padding:6px 12px;font-size:13px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;height:40px;width:40px;padding:0}
+.msg{padding:10px 14px;border-radius:10px;font-weight:600}.msg.ok{background:var(--okbg);color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad)}
+.narrow{max-width:760px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.subtabs button{border:1px solid var(--line);background:var(--card);padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:600;color:var(--muted);width:auto}
+.subtabs button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cnt{width:110px;padding:7px 10px}
+.code{max-width:320px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:8px 16px 28px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) 90px 40px}.li .un{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+ <div class="brand"><div class="logo"><b>Optimus</b> <i>Network</i></div><div class="sub">Controle de estoque</div><div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Carregando…</span></div></div>
+ <nav class="tabs" role="tablist" aria-label="Áreas">
+  <button role="tab" id="tab-painel" data-v="painel" aria-selected="true">Painel</button>
+  <button role="tab" id="tab-saida" data-v="saida" aria-selected="false">Saída de equipamentos</button>
+  <button role="tab" id="tab-estoque" data-v="estoque" aria-selected="false">Área do estoque</button>
+  <button role="tab" id="tab-cadastros" data-v="cadastros" aria-selected="false">Cadastros</button>
+ </nav></div></header>
+<main>
+<div id="banner"></div>
+
+<section class="view" id="v-painel">
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h2>Estoque agora</h2><p class="hint">A barra mostra o saldo; o traço escuro marca o estoque mínimo. Itens que precisam de atenção aparecem primeiro.</p>
+  <div class="bar"><input type="search" id="q" placeholder="Buscar equipamento" aria-label="Buscar equipamento" style="max-width:260px"><select id="fs" aria-label="Situação" style="max-width:240px"><option value="">Todas as situações</option><option value="alerta">Precisa de atenção</option><option value="ok">Em dia</option></select><select id="fc" aria-label="Categoria" style="max-width:240px"><option value="">Todas as categorias</option></select></div>
+  <div class="tw"><table><thead><tr><th>Equipamento</th><th class="r">Saldo</th><th>Nível</th><th class="r">Mínimo</th><th class="r">Consumo 30 dias</th><th class="r">Cobertura</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+ <div class="two">
+  <div class="card"><h2>Mais consumidos em 30 dias</h2><p class="hint">Quantidade que saiu para clientes, já descontadas as retiradas.</p><ul class="rank" id="rank"></ul></div>
+  <div class="card"><h2>Últimas saídas e retiradas</h2><p class="hint">Lançadas pelos técnicos.</p><ul class="feed" id="feed"></ul></div>
+ </div>
+</section>
+
+<section class="view" id="v-saida" hidden>
+ <div class="card narrow"><h2>Saída de equipamentos</h2><p class="hint">Preencha ao finalizar cada ordem de serviço, com o que foi usado no cliente.</p>
+ <form class="f" id="fSaida" novalidate>
+  <div class="row">
+   <label class="fl" for="sData">Data<input type="date" id="sData" required></label>
+   <label class="fl" for="sTec">Técnico<select id="sTec" required></select></label>
+   <label class="fl" for="sTipo">Tipo de OS<select id="sTipo" required></select></label>
+  </div>
+  <label class="fl" for="sCli">Nome do cliente<input type="text" id="sCli" autocomplete="off" placeholder="Nome completo do cliente" required></label>
+  <div><div style="font-weight:600;font-size:13.5px;margin-bottom:8px" id="sLinesTit">Equipamentos e quantidades usados</div><div id="sNote"></div><div class="lines" id="sLines"></div>
+  <button type="button" class="btn sec sm" id="sAdd" style="margin-top:10px">+ Adicionar equipamento</button></div>
+  <label class="fl" for="sObs">Observação <small>(opcional)</small><textarea id="sObs" placeholder="Número da OS, algo fora do comum"></textarea></label>
+  <div id="sCodeBox" hidden><label class="fl code" for="sCode">Código dos técnicos<input type="password" id="sCode" autocomplete="off"></label></div>
+  <div id="sMsg" role="status"></div>
+  <div class="actions"><button type="submit" class="btn" id="sGo">Registrar saída</button></div>
+ </form></div>
+</section>
+
+<section class="view" id="v-estoque" hidden>
+ <div class="card narrow" hidden style="margin-bottom:16px"><label class="fl code" for="codEst">Código do estoque<input type="password" id="codEst" autocomplete="off" placeholder="Digite o código"></label></div>
+ <div class="subtabs" role="tablist" aria-label="Estoque">
+  <button role="tab" data-s="compra" aria-selected="true">Registrar compra</button>
+  <button role="tab" data-s="contagem" aria-selected="false">Contagem física</button>
+  <button role="tab" data-s="ajuste" aria-selected="false">Ajuste avulso</button>
+ </div>
+ <div class="sub" id="s-compra"><div class="card narrow"><h2>Registrar compra</h2><p class="hint">Cada compra recebida soma ao estoque na hora.</p>
+  <form class="f" id="fCompra" novalidate>
+   <div class="row"><label class="fl" for="cData">Data do recebimento<input type="date" id="cData" required></label>
+   <label class="fl" for="cFor">Fornecedor<input type="text" id="cFor" list="forList" autocomplete="off" required><datalist id="forList"></datalist></label>
+   <label class="fl" for="cNf">Nota fiscal <small>(opcional)</small><input type="text" id="cNf" autocomplete="off"></label></div>
+   <div><div style="font-weight:600;font-size:13.5px;margin-bottom:8px">Equipamentos recebidos</div><div class="lines" id="cLines"></div><button type="button" class="btn sec sm" id="cAdd" style="margin-top:10px">+ Adicionar equipamento</button></div>
+   <label class="fl" for="cObs">Observação <small>(opcional)</small><textarea id="cObs"></textarea></label>
+   <div id="cMsg" role="status"></div><div class="actions"><button type="submit" class="btn" id="cGo">Registrar compra</button></div>
+  </form></div></div>
+ <div class="sub" id="s-contagem" hidden><div class="card"><h2>Contagem física</h2><p class="hint">Digite quanto existe de cada item na prateleira. O sistema cria o ajuste pela diferença. Use para começar com o estoque atual.</p>
+  <div class="row" style="margin-bottom:12px;max-width:260px"><label class="fl" for="kData">Data da contagem<input type="date" id="kData"></label></div>
+  <div class="tw"><table><thead><tr><th>Equipamento</th><th class="r">Saldo no sistema</th><th class="r">Contado</th><th class="r">Diferença</th></tr></thead><tbody id="tbCont"></tbody></table></div>
+  <div id="kMsg" role="status" style="margin-top:12px"></div><div class="actions" style="margin-top:12px"><button type="button" class="btn" id="kGo">Salvar contagem</button></div></div></div>
+ <div class="sub" id="s-ajuste" hidden><div class="card narrow"><h2>Ajuste avulso</h2><p class="hint">Para perda, avaria, devolução ou correção de um lançamento.</p>
+  <form class="f" id="fAj" novalidate>
+   <div class="row"><label class="fl" for="aData">Data<input type="date" id="aData" required></label><label class="fl" for="aItem">Equipamento<select id="aItem" required></select></label></div>
+   <div class="row"><label class="fl" for="aSent">Movimento<select id="aSent"><option value="-1">Tirar do estoque</option><option value="1">Colocar no estoque</option></select></label>
+   <label class="fl" for="aQtd">Quantidade<input type="number" id="aQtd" min="0" step="any" inputmode="decimal" required></label>
+   <label class="fl" for="aMot">Motivo<select id="aMot"><option>Perda ou extravio</option><option>Equipamento com defeito</option><option>Devolução</option><option>Correção de lançamento</option><option>Outro</option></select></label></div>
+   <label class="fl" for="aObs">Observação <small>(opcional)</small><input type="text" id="aObs" autocomplete="off"></label>
+   <div id="aMsg" role="status"></div><div class="actions"><button type="submit" class="btn" id="aGo">Registrar ajuste</button></div>
+  </form></div></div>
+</section>
+
+<section class="view" id="v-cadastros" hidden>
+ <div class="card narrow" hidden style="margin-bottom:16px"><label class="fl code" for="codCad">Código do estoque<input type="password" id="codCad" autocomplete="off" placeholder="Digite o código"></label></div>
+ <div class="card"><h2>Links de acesso</h2><p class="hint">Cada link abre só a aba indicada, sem o menu das outras. Envie ao técnico apenas o link de Saída de equipamentos.</p><div class="tw"><table><tbody id="tbLinks"></tbody></table></div><div id="lkMsg" role="status" style="margin-top:10px"></div></div>
+ <div class="two" style="margin-bottom:16px">
+  <div class="card"><h2>Novo item</h2><p class="hint">O mínimo gera o alerta de estoque baixo.</p>
+   <form class="f" id="fItem" novalidate><label class="fl" for="iNome">Nome<input type="text" id="iNome" autocomplete="off"></label>
+   <div class="row"><label class="fl" for="iCat">Categoria<input type="text" id="iCat" list="catList" autocomplete="off"><datalist id="catList"></datalist></label>
+   <label class="fl" for="iUn">Unidade<select id="iUn"><option>un</option><option>m</option><option>cx</option><option>rolo</option><option>kit</option></select></label>
+   <label class="fl" for="iMin">Mínimo<input type="number" id="iMin" min="0" step="any" value="0"></label></div>
+   <div id="iMsg" role="status"></div><div class="actions"><button type="submit" class="btn">Cadastrar item</button></div></form></div>
+  <div class="card"><h2>Novo colaborador, tipo de OS ou fornecedor</h2><p class="hint">Quem tem a função de técnico aparece no formulário de saída.</p>
+   <form class="f" id="fOutro" novalidate><div class="row"><label class="fl" for="oTipo">Cadastrar<select id="oTipo"><option value="tecnico">Técnico</option><option value="tipoOS">Tipo de OS que tira do estoque</option><option value="tipoOSent">Tipo de OS que devolve ao estoque</option><option value="fornecedor">Fornecedor</option></select></label>
+   <label class="fl" for="oNome">Nome<input type="text" id="oNome" autocomplete="off"></label></div>
+   <div id="oMsg" role="status"></div><div class="actions"><button type="submit" class="btn">Cadastrar</button></div></form></div>
+ </div>
+ <div class="card"><h2>Cadastros atuais</h2><p class="hint">Para editar ou remover um cadastro, altere direto na aba Cadastros da planilha.</p><div class="two" id="cadAtuais"></div></div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+(function(){
+'use strict';
+/* ===== CONFIGURAÇÃO =====
+   Cole aqui o endereço do Apps Script (termina em /exec). Veja o passo a passo enviado junto.
+   Sem endereço, a página abre em modo de exemplo e não grava nada. */
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbwH-cfQdeJV3wsWrveMDXgcrUYsiDx7xEdNyavtZy8FEskP_F1h1EgwtVmfLjmJaI12/exec';
+var ATUALIZA_SEG=60;
+
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(s){if(s==null||s==='')return 0;var n=parseFloat(String(s).replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('pt-BR')}
+function pad(n){return (n<10?'0':'')+n}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function msg(el,t,k){el.className=t?'msg '+k:'';el.textContent=t||''}
+function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+
+var D=null;           /* dados lidos */
+var VIEWS=['painel','saida','estoque','cadastros'];
+
+/* ---------- leitura ---------- */
+function lerDados(j){
+ var rows=j.painel,h=-1,i;
+ for(i=0;i<rows.length;i++){if((rows[i][0]||'').trim()==='Item'){h=i;break}}
+ var itens=[],saidas=[];
+ for(i=h+1;i<rows.length;i++){var r=rows[i];
+  if((r[0]||'').trim()!=='')itens.push({nome:r[0],cat:r[1]||'Sem categoria',un:r[2]||'un',saldo:num(r[3]),min:num(r[4]),sit:r[5]||'',cons:num(r[10]),cob:(r[11]||'').trim()});
+  if((r[13]||'').trim()!==''&&saidas.length<10)saidas.push({quando:r[13],tec:r[15]||'',tipo:r[16]||'',cli:r[17]||''})}
+ var os30=0,comp30=0;
+ for(i=0;i<h;i++)for(var k=0;k<rows[i].length;k++){var v=(rows[i][k]||'').trim();
+  if(v==='OS com material (30 dias)'&&rows[i+1])os30=num(rows[i+1][k]);
+  if(v==='Compras (30 dias)'&&rows[i+1])comp30=num(rows[i+1][k])}
+ var c=j.cadastros,tec=[],tipos=[],forn=[];
+ for(i=1;i<c.length;i++){
+  if((c[i][6]||'').trim())tec.push(c[i][6].trim());
+  if((c[i][8]||'').trim())tipos.push({nome:c[i][8].trim(),entra:(c[i][9]||'').indexOf('Entra')===0});
+  if((c[i][11]||'').trim())forn.push(c[i][11].trim())}
+ return {itens:itens,saidas:saidas,os30:os30,comp30:comp30,tecnicos:tec,tipos:tipos,fornecedores:forn}}
+
+function exemplo(){
+ var L=[['ONU / ONT GPON','Equipamentos','un',34,10,62,'16'],['Roteador Wi-Fi','Equipamentos','un',8,10,41,'6'],['Cabo drop de fibra','Cabos','m',640,1000,2100,'9'],['Cabo de rede UTP Cat5e','Cabos','m',0,300,180,'—'],['Conector de fibra SC/APC','Acessórios','un',12,30,48,'7'],['Conector RJ45','Acessórios','un',140,50,60,'70']];
+ return {itens:L.map(function(x){var s=x[3];return {nome:x[0],cat:x[1],un:x[2],saldo:s,min:x[4],cons:x[5],cob:x[6],sit:s<0?'Negativo':s===0?'Zerado':(s<=x[4]?'Baixo':'Em dia')}}),
+  saidas:[{quando:'14/12/2026 10:20',tec:'Alemar',tipo:'Instalação',cli:'Cliente exemplo 1'},{quando:'14/12/2026 09:05',tec:'Vitor',tipo:'Retirada / cancelamento',cli:'Cliente exemplo 2'}],
+  os30:46,comp30:3,tecnicos:['Alemar','Vitor','Fernando'],tipos:[{nome:'Instalação',entra:false},{nome:'Manutenção / reparo',entra:false},{nome:'Retirada / cancelamento',entra:true}],fornecedores:['Fornecedor exemplo']}}
+
+/* ---------- painel ---------- */
+function cls(s){return s==='Negativo'?['neg','Negativo']:s==='Zerado'?['bad','Zerado']:s==='Baixo'?['warn','Baixo']:['ok','Em dia']}
+function renderPainel(){
+ var it=D.itens,zer=it.filter(function(x){return x.sit==='Zerado'||x.sit==='Negativo'}).length,bai=it.filter(function(x){return x.sit==='Baixo'}).length;
+ $('#kpis').innerHTML='<div class="kpi '+(zer?'bad':'ok')+'"><div class="l">Zerados ou negativos</div><div class="v num">'+zer+'</div><div class="s">'+(zer?'Precisam de compra ou conferência':'Nenhum item em falta')+'</div></div>'+
+ '<div class="kpi '+(bai?'warn':'ok')+'"><div class="l">Abaixo do mínimo</div><div class="v num">'+bai+'</div><div class="s">'+(bai?'Hora de planejar reposição':'Tudo acima do mínimo')+'</div></div>'+
+ '<div class="kpi"><div class="l">OS com material (30 dias)</div><div class="v num">'+fmt(D.os30)+'</div><div class="s">Lançadas pelos técnicos</div></div>'+
+ '<div class="kpi"><div class="l">Compras recebidas (30 dias)</div><div class="v num">'+fmt(D.comp30)+'</div><div class="s">'+it.length+' itens cadastrados</div></div>';
+ var cats=Array.from(new Set(it.map(function(x){return x.cat}))).sort(),fc=$('#fc'),cv=fc.value;
+ fc.innerHTML='<option value="">Todas as categorias</option>'+cats.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');fc.value=cats.indexOf(cv)>=0?cv:'';
+ var q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value,cf=fc.value,ord={'Negativo':0,'Zerado':1,'Baixo':2,'Em dia':3};
+ var l=it.filter(function(x){return (!q||x.nome.toLowerCase().indexOf(q)>=0)&&(!cf||x.cat===cf)&&(!fs||(fs==='ok'?x.sit==='Em dia':x.sit!=='Em dia'))}).sort(function(a,b){return (ord[a.sit]!=null?ord[a.sit]:3)-(ord[b.sit]!=null?ord[b.sit]:3)||a.nome.localeCompare(b.nome,'pt-BR')});
+ $('#tb').innerHTML=l.length?l.map(function(x){var cap=Math.max(x.min*2,x.saldo,1),pct=Math.max(0,Math.min(100,x.saldo/cap*100)),mk=Math.min(100,x.min/cap*100),c=cls(x.sit),mc=x.sit==='Em dia'?'':(x.sit==='Baixo'?'warn':'bad');
+  return '<tr><td><div class="in">'+esc(x.nome)+'</div><div class="ic">'+esc(x.cat)+'</div></td><td class="r num"><b>'+fmt(x.saldo)+'</b> '+esc(x.un)+'</td><td><div class="meter '+mc+'"><i style="width:'+pct+'%"></i>'+(x.min>0?'<u style="left:'+mk+'%"></u>':'')+'</div></td><td class="r num">'+fmt(x.min)+'</td><td class="r num">'+fmt(x.cons)+'</td><td class="r num">'+(x.cob&&x.cob!=='—'?'≈ '+esc(x.cob)+' d':'—')+'</td><td><span class="pill '+c[0]+'">'+c[1]+'</span></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Nenhum item com esse filtro.</td></tr>';
+ var top=it.filter(function(x){return x.cons>0}).sort(function(a,b){return b.cons-a.cons}).slice(0,6),mx=top.length?top[0].cons:1;
+ $('#rank').innerHTML=top.length?top.map(function(x){return '<li><div class="t"><span>'+esc(x.nome)+'</span><span class="num">'+fmt(x.cons)+' '+esc(x.un)+'</span></div><div class="meter"><i style="width:'+(x.cons/mx*100)+'%"></i></div></li>'}).join(''):'<li class="empty">Nenhuma saída nos últimos 30 dias.</li>';
+ $('#feed').innerHTML=D.saidas.length?D.saidas.map(function(s){return '<li><span class="a">'+esc(s.tipo)+' · '+esc(s.cli)+'</span><span class="b num">'+esc(s.quando)+' · '+esc(s.tec)+'</span></li>'}).join(''):'<li class="empty">Nada lançado ainda.</li>'}
+
+/* ---------- editor de linhas ---------- */
+var editors=[];
+function itemInfo(n){for(var i=0;i<D.itens.length;i++)if(D.itens[i].nome===n)return D.itens[i];return null}
+function LineEditor(box,addBtn,max,mode){
+ var self={rows:[],mode:mode};
+ function opts(){return '<option value="">Escolha o equipamento</option>'+D.itens.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR')}).map(function(i){return '<option>'+esc(i.nome)+'</option>'}).join('')}
+ function hint(r){var n=r.sel.value,q=parseFloat(r.qtd.value),h=r.hint;h.className='h2';var it=itemInfo(n);if(!it){h.textContent='';r.un.textContent='';return}
+  r.un.textContent=it.un;
+  if(self.mode==='saida'){if(q>0&&it.saldo-q<0){h.className='h2 bad';h.textContent='Saldo no sistema: '+fmt(it.saldo)+' '+it.un+'. Esta saída deixa o estoque negativo, avise o estoque.'}else h.textContent='Saldo no sistema: '+fmt(it.saldo)+' '+it.un}
+  else h.textContent='Saldo atual: '+fmt(it.saldo)+' '+it.un+(q>0?' → depois: '+fmt(it.saldo+q)+' '+it.un:'')}
+ function add(){if(self.rows.length>=max)return;var d=document.createElement('div');d.className='li';
+  d.innerHTML='<select aria-label="Equipamento">'+opts()+'</select><input type="number" min="0" step="any" inputmode="decimal" placeholder="Qtd" aria-label="Quantidade"><span class="un"></span><button type="button" class="ghost" aria-label="Remover linha">×</button><div class="h2"></div>';
+  var r={sel:d.children[0],qtd:d.children[1],un:d.children[2],hint:d.children[4]};
+  r.sel.addEventListener('change',function(){hint(r)});r.qtd.addEventListener('input',function(){hint(r)});
+  d.children[3].addEventListener('click',function(){if(self.rows.length>1){d.remove();self.rows=self.rows.filter(function(x){return x!==r});addBtn.hidden=false}else{r.sel.value='';r.qtd.value='';hint(r)}});
+  box.appendChild(d);self.rows.push(r);addBtn.hidden=self.rows.length>=max}
+ self.refresh=function(){var o=opts();self.rows.forEach(function(r){if(document.activeElement===r.sel)return;var v=r.sel.value;r.sel.innerHTML=o;r.sel.value=v;hint(r)})};
+ self.reset=function(){box.innerHTML='';self.rows=[];add()};
+ self.get=function(){var acc={},ord=[];self.rows.forEach(function(r){var n=r.sel.value,q=parseFloat(r.qtd.value);if(!n||!(q>0))return;if(!(n in acc)){acc[n]=0;ord.push(n)}acc[n]+=q});return ord.map(function(n){return {item:n,qtd:Math.round(acc[n]*1000)/1000}})};
+ self.partial=function(){return self.rows.some(function(r){return (!!r.sel.value)!==(parseFloat(r.qtd.value)>0)})};
+ addBtn.addEventListener('click',add);add();editors.push(self);return self}
+
+/* ---------- envio ---------- */
+function enviar(payload){
+ if(!SCRIPT_URL)return Promise.reject(new Error('Modo de exemplo: configure o endereço do Apps Script para gravar.'));
+ return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.erro||'Erro ao gravar.');return j})}
+function tipoEntra(n){for(var i=0;i<D.tipos.length;i++)if(D.tipos[i].nome===n)return D.tipos[i].entra;return false}
+var edS,edC;
+function aplicaTipo(){var ent=tipoEntra($('#sTipo').value);edS.mode=ent?'entrada':'saida';
+ $('#sLinesTit').textContent=ent?'Equipamentos recolhidos do cliente':'Equipamentos e quantidades usados';$('#sGo').textContent=ent?'Registrar retirada':'Registrar saída';
+ $('#sNote').innerHTML=ent?'<div class="msg ok" style="margin-bottom:10px">Nesta OS os equipamentos informados voltam para o estoque.</div>':'';edS.refresh()}
+function executar(btn,out,fn,okTxt,depois){btn.disabled=true;msg(out,'Enviando…','ok');
+ fn().then(function(){msg(out,okTxt,'ok');if(depois)depois();recarregar()}).catch(function(e){var t=e.message||'Não foi possível gravar. Nada foi lançado.';if(t.indexOf('Código dos técnicos')>=0)$('#sCodeBox').hidden=false;msg(out,t,'bad')}).then(function(){btn.disabled=false})}
+
+function initForms(){
+ edS=LineEditor($('#sLines'),$('#sAdd'),5,'saida');edC=LineEditor($('#cLines'),$('#cAdd'),15,'compra');
+ ['sData','cData','kData','aData'].forEach(function(i){$('#'+i).value=hoje()});
+ $('#sTipo').addEventListener('change',aplicaTipo);
+ try{$('#sCode').value=sessionStorage.getItem('cod-tec')||''}catch(e){}
+ $('#fSaida').addEventListener('submit',function(ev){ev.preventDefault();var m=$('#sMsg'),ls=edS.get(),tec=$('#sTec').value,tipo=$('#sTipo').value,cli=$('#sCli').value.trim();
+  if(!$('#sData').value||!tec||!tipo||!cli){msg(m,'Preencha data, técnico, tipo de OS e nome do cliente.','bad');return}
+  if(edS.partial()){msg(m,'Há uma linha com equipamento sem quantidade, ou o contrário. Complete ou remova.','bad');return}
+  if(!ls.length){msg(m,'Informe ao menos um equipamento com quantidade.','bad');return}
+  var ent=tipoEntra(tipo);store('cod-tec',$('#sCode').value);try{localStorage.setItem('optimus-tec',tec)}catch(e){}
+  executar($('#sGo'),m,function(){return enviar({action:'saida',codigo:$('#sCode').value,data:$('#sData').value,tecnico:tec,tipo:tipo,cliente:cli,linhas:ls,obs:$('#sObs').value.trim()})},
+   (ent?'Retirada registrada: os equipamentos entraram no estoque. ':'Saída registrada. ')+'Obrigado!',function(){$('#sCli').value='';$('#sObs').value='';edS.reset();$('#sData').value=hoje()})});
+ $('#fCompra').addEventListener('submit',function(ev){ev.preventDefault();var m=$('#cMsg'),ls=edC.get(),f=$('#cFor').value.trim();
+  if(!$('#cData').value||!f){msg(m,'Informe a data e o fornecedor.','bad');return}
+  if(edC.partial()){msg(m,'Há uma linha incompleta. Complete ou remova.','bad');return}
+  if(!ls.length){msg(m,'Informe ao menos um equipamento com quantidade.','bad');return}
+  executar($('#cGo'),m,function(){return enviar({action:'compra',codigo:$('#codEst').value,data:$('#cData').value,fornecedor:f,nf:$('#cNf').value.trim(),obs:$('#cObs').value.trim(),linhas:ls})},'Compra registrada. O estoque foi atualizado.',function(){$('#cFor').value='';$('#cNf').value='';$('#cObs').value='';edC.reset()})});
+ $('#fAj').addEventListener('submit',function(ev){ev.preventDefault();var m=$('#aMsg'),n=$('#aItem').value,q=parseFloat($('#aQtd').value);
+  if(!n||!(q>0)||!$('#aData').value){msg(m,'Informe data, equipamento e quantidade maior que zero.','bad');return}
+  executar($('#aGo'),m,function(){return enviar({action:'ajuste',codigo:$('#codEst').value,data:$('#aData').value,item:n,quantidade:parseInt($('#aSent').value,10)*q,motivo:$('#aMot').value,obs:$('#aObs').value.trim()})},'Ajuste registrado.',function(){$('#aQtd').value='';$('#aObs').value=''})});
+ $('#kGo').addEventListener('click',function(){var m=$('#kMsg'),c=[];$$('#tbCont input').forEach(function(i){if(i.value!==''&&parseFloat(i.value)>=0)c.push({item:i.dataset.n,contado:parseFloat(i.value)})});
+  if(!c.length){msg(m,'Preencha o campo Contado dos itens que você contou.','bad');return}
+  executar($('#kGo'),m,function(){return enviar({action:'contagem',codigo:$('#codEst').value,data:$('#kData').value,contagens:c})},'Contagem salva.',function(){$$('#tbCont input').forEach(function(i){i.value=''})})});
+ $('#fItem').addEventListener('submit',function(ev){ev.preventDefault();var m=$('#iMsg'),n=$('#iNome').value.trim();if(!n){msg(m,'Informe o nome do item.','bad');return}
+  executar(ev.target.querySelector('.btn'),m,function(){return enviar({action:'cadastro',tipo:'item',codigo:$('#codCad').value,nome:n,categoria:$('#iCat').value.trim(),unidade:$('#iUn').value,minimo:parseFloat($('#iMin').value)||0})},'Item cadastrado.',function(){$('#iNome').value='';$('#iCat').value='';$('#iMin').value='0'})});
+ $('#fOutro').addEventListener('submit',function(ev){ev.preventDefault();var m=$('#oMsg'),n=$('#oNome').value.trim(),t=$('#oTipo').value;if(!n){msg(m,'Informe o nome.','bad');return}
+  executar(ev.target.querySelector('.btn'),m,function(){return enviar({action:'cadastro',tipo:t==='tipoOSent'?'tipoOS':t,entra:t==='tipoOSent',codigo:$('#codCad').value,nome:n})},'Cadastrado.',function(){$('#oNome').value=''})});
+ ['codEst','codCad'].forEach(function(id){var e=$('#'+id);e.value=store('cod-est')||'';e.addEventListener('input',function(){store('cod-est',e.value);$('#codEst').value=e.value;$('#codCad').value=e.value})});
+}
+
+/* ---------- telas de apoio ---------- */
+function renderForms(){
+ var tec=$('#sTec'),tv=tec.value||(function(){try{return localStorage.getItem('optimus-tec')}catch(e){return ''}})()||'';
+ if(document.activeElement!==tec){tec.innerHTML='<option value="">Quem é você?</option>'+D.tecnicos.map(function(t){return '<option>'+esc(t)+'</option>'}).join('');if(D.tecnicos.indexOf(tv)>=0)tec.value=tv}
+ var tp=$('#sTipo'),pv=tp.value;if(document.activeElement!==tp){tp.innerHTML='<option value="">Escolha</option>'+D.tipos.map(function(t){return '<option>'+esc(t.nome)+'</option>'}).join('');if(pv)tp.value=pv}
+ $('#forList').innerHTML=D.fornecedores.map(function(f){return '<option value="'+esc(f)+'">'}).join('');
+ $('#catList').innerHTML=Array.from(new Set(D.itens.map(function(i){return i.cat}))).map(function(c){return '<option value="'+esc(c)+'">'}).join('');
+ var ai=$('#aItem'),av=ai.value;if(document.activeElement!==ai){ai.innerHTML='<option value="">Escolha o equipamento</option>'+D.itens.map(function(i){return '<option>'+esc(i.nome)+'</option>'}).join('');ai.value=av}
+ if(edS)aplicaTipo();editors.forEach(function(e){e.refresh()});
+ var focado=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tbCont');
+ if(!focado){var vals={};$$('#tbCont input').forEach(function(i){vals[i.dataset.n]=i.value});
+  $('#tbCont').innerHTML=D.itens.length?D.itens.map(function(i){return '<tr><td>'+esc(i.nome)+'</td><td class="r num">'+fmt(i.saldo)+' '+esc(i.un)+'</td><td class="r"><input class="cnt num" type="number" min="0" step="any" inputmode="decimal" data-n="'+esc(i.nome)+'" data-s="'+i.saldo+'" aria-label="Contado de '+esc(i.nome)+'" value="'+esc(vals[i.nome]||'')+'"></td><td class="r num dif"></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Cadastre itens primeiro.</td></tr>';
+  $$('#tbCont input').forEach(function(i){i.addEventListener('input',function(){var c=parseFloat(i.value),d=i.closest('tr').querySelector('.dif');d.textContent=isNaN(c)?'':((c-parseFloat(i.dataset.s)>0?'+':'')+fmt(c-parseFloat(i.dataset.s)))})})}
+ var base=location.href.split('#')[0],L=[['Saída de equipamentos','Para os técnicos','saida'],['Painel','Para consulta do estoque','painel'],['Área do estoque','Para a responsável pelo estoque','estoque'],['Cadastros','Para a gestão','cadastros']];
+ $('#tbLinks').innerHTML=L.map(function(x){return '<tr><td><b>'+x[0]+'</b><div class="ic">'+x[1]+'</div></td><td class="ic" style="word-break:break-all">'+esc(base+'#'+x[2])+'</td><td class="r"><button type="button" class="btn sec sm" data-copy="'+esc(base+'#'+x[2])+'">Copiar link</button></td></tr>'}).join('');
+ $('#cadAtuais').innerHTML='<div><div class="in" style="margin-bottom:6px">Técnicos</div>'+(D.tecnicos.map(function(t){return '<div>'+esc(t)+'</div>'}).join('')||'<div class="ic">Nenhum</div>')+'<div class="in" style="margin:12px 0 6px">Fornecedores</div>'+(D.fornecedores.map(function(t){return '<div>'+esc(t)+'</div>'}).join('')||'<div class="ic">Nenhum</div>')+'</div><div><div class="in" style="margin-bottom:6px">Tipos de OS</div>'+D.tipos.map(function(t){return '<div>'+esc(t.nome)+' <span class="ic">'+(t.entra?'entra no estoque':'sai do estoque')+'</span></div>'}).join('')+'<div class="in" style="margin:12px 0 6px">Itens</div>'+D.itens.map(function(i){return '<div>'+esc(i.nome)+' <span class="ic">'+esc(i.un)+', mínimo '+fmt(i.min)+'</span></div>'}).join('')+'</div>'}
+
+function renderAll(){renderPainel();renderForms()}
+
+/* ---------- navegação ---------- */
+function setView(v){VIEWS.forEach(function(n){$('#v-'+n).hidden=n!==v;$('#tab-'+n).setAttribute('aria-selected',n===v?'true':'false')});try{if(location.hash!=='#'+v)location.hash=v}catch(e){}}
+function fromHash(){var h=(location.hash||'').replace('#','');setView(VIEWS.indexOf(h)>=0?h:'painel')}
+$$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.v)})});
+window.addEventListener('hashchange',fromHash);
+$$('.subtabs button').forEach(function(b){b.addEventListener('click',function(){$$('.subtabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});$$('#v-estoque .sub').forEach(function(s){s.hidden=s.id!=='s-'+b.dataset.s})})});
+['q','fs','fc'].forEach(function(id){$('#'+id).addEventListener('input',function(){if(D)renderPainel()})});
+document.addEventListener('click',function(ev){var c=ev.target.closest('[data-copy]');if(!c)return;var l=c.dataset.copy,m=$('#lkMsg');try{navigator.clipboard.writeText(l).then(function(){msg(m,'Link copiado.','ok')},function(){msg(m,'Copie manualmente: '+l,'ok')})}catch(e){msg(m,'Copie manualmente: '+l,'ok')}});
+
+/* ---------- carga ---------- */
+function live(s,t){$('#dot').className='dot '+s;$('#liveTxt').textContent=t}
+function hora(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+var primeira=true;
+function carregar(){
+ if(!SCRIPT_URL){D=exemplo();$('#banner').innerHTML='<div class="banner">Modo de exemplo: os números abaixo são fictícios e nada é gravado. Configure o SCRIPT_URL no início do script deste arquivo.</div>';live('err','Exemplo');if(primeira){initForms();primeira=false}renderAll();return Promise.resolve()}
+ return fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>=0?'&':'?')+'t='+Date.now()).then(function(r){return r.json()}).then(function(j){
+  if(!j.ok)throw new Error(j.erro);D=lerDados(j);$('#banner').innerHTML='';live('on','Atualizado às '+hora());$('#foot').textContent='Atualiza sozinho a cada '+ATUALIZA_SEG+' segundos.';if(primeira){initForms();primeira=false}renderAll();
+ }).catch(function(){live('err','Sem conexão');if(!D)$('#banner').innerHTML='<div class="banner">Não consegui ler a planilha. Confira o endereço do Apps Script e se a implantação está liberada para qualquer pessoa.</div>'})}
+function recarregar(){carregar()}
+if(VIEWS.indexOf((location.hash||'').replace('#',''))>=0)document.body.classList.add('kiosk');
+fromHash();carregar();
+if(SCRIPT_URL)setInterval(carregar,ATUALIZA_SEG*1000);
+})();
+</script>
+</body>
+</html>
